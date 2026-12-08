@@ -137,4 +137,9 @@ stage-a 的 Cloudflare 构建与 GitHub 全套验证已成功。线上复验检�
 - `src/lib/drive-media-client.ts` 实现浏览器图片自动压缩（默认标准 1920px WebP 0.8，支持高质量/省空间/原素材及保留原素材、动图 GIF 保护与体积增大提示）和原素材 MP4 校验；`/admin/media/` 与 `/admin/write/` 接入媒体库管理与文章绑定，`worker/posts.ts` 保存时校验并写入绑定关系，`worker/render.ts` 列表优先展示缩略图。
 - 新增 `docs/google-drive-storage.md` 配置说明并更新 `README.md`、`docs/media-upload.md`、`.env.example` 与 `wrangler.jsonc`。
 
-验证：Node 24.19.0 下 `npm run check`（92 文件 0 errors / 0 warnings / 0 hints）、`npm run build:worker`（36 页构建与 Worker 432.56 KiB / gzip 101.20 KiB）、`npm run build:bot`（21.97 KiB / gzip 6.40 KiB）及全部 38 项 Playwright/Workerd/D1 测试通过（含新增 Google Drive 媒体存储、草稿隔离、Range 与引用删除保护集成测试）。Google Drive 线上真实 OAuth 凭据（`GDRIVE_CLIENT_ID`、`GDRIVE_CLIENT_SECRET`、`GDRIVE_REFRESH_TOKEN`）仍需站主在 Cloudflare Dashboard 配置为 Worker Secret 后启用。
+验证：Node 24.19.0 下 `npm run check`（92 文件 0 errors / 0 warnings / 0 hints）、`npm run build:worker`（36 页构建与 Worker 432.56 KiB / gzip 101.20 KiB）、`npm run build:bot`（21.97 KiB / gzip 6.40 KiB）及全部 38 项 Playwright/Workerd/D1 测试通过（含新增 Google Drive 媒体存储、草稿隔离、Range 与引用删除保护集成测试）。已推送至 `stage-a`（`adbf339`）触发 Cloudflare 自动部署，站主已完成 `GDRIVE_CLIENT_ID`、`GDRIVE_CLIENT_SECRET`、`GDRIVE_REFRESH_TOKEN` 三项 Worker Secret 配置（线上真实上传与公开展示待实测复验）。
+
+### 当前未完成项清单（2026-12-08 同步）
+
+- **待外部配置 / 部署**：Cloudflare Access 管理员登录策略（如尚未配置）、AI 站内搜索模型凭据、Resend 评论邮件发信凭据、独立 QQ Bot 部署与真实账号凭据、外部 FFmpeg 转码服务器（`TRANSCODER_URL` / `TRANSCODER_TOKEN`）。
+- **待后续代码开发**：公开页面布局与视觉简洁化重构、长文 Markdown 正文插图（引用 `/api/media/{id}`）、Google Drive 媒体代理的 Cloudflare 边缘缓存（`caches.default`）、直传原素材 MP4 前端自动截封面、完整 D1/媒体级灾难恢复备份。

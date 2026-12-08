@@ -78,3 +78,9 @@ worker/discovery.ts 输出 RSS/站点地图/robots，始终通过 ContentReposit
 worker/backups.ts 的读取需要唯一站主；导出限 5000 条/5 MiB，包含所有 contents 状态、地点覆盖、网站文案与公开个人资料，不含私有邮箱、评论/统计或媒体字节。浏览器校验归档版本与文字字段，恢复使用原站主发文 API，新 UUID、draft、原 bodyFormat，原记录不变；失败重试检查已创建的同一草稿，不自动创建第二份。备份不是完整 D1 快照，见 backup.md。未增加数据库迁移、外部服务或付费资源。
 
 按 Cloudflare D1 的每查询最多 100 个参数、免费版每请求 50 次查询限制：备份用一次 LEFT JOIN 合并地点，站点地图按专用 metadata 查询每批 1000 条（不加载正文/地点），单份上限 10000 条内容并校验 50000 个总链接，超限需要分片。后台文字搜索使用 INSTR，而非受 50 字节模式限制的 LIKE；保留中文长查询及字面 `%`/`_` 搜索。官方限额：https://developers.cloudflare.com/d1/platform/limits/ （2026-10-14 核对）。
+
+## Google Drive 媒体存储（2026-12-08）
+
+按站主指示，正文媒体对象存储由原计划的 R2 迁移为个人 Google Drive（专用目录 `sfsafi-blog-media`，`GDRIVE_FOLDER_ID` 写入 `wrangler.jsonc`，OAuth 2.0 凭据与刷新令牌仅存于 Cloudflare Worker Secret）。`migrations/0009_media_assets.sql` 新增 `media_assets` 表，记录展示版、缩略图/封面及可选原素材的 Drive 文件 ID 与原素材 SHA-256。
+
+公开读取统一经由 `GET /api/media/{id}` 与 `/api/media/{id}/thumb` 代理，读取前校验 D1 中存在引用该媒体的 `published/public` 且未删除内容，草稿/撤回/回收站与未绑定素材返回 404，不暴露真实 Drive 文件 ID；响应透传 HTTP `Range` 并带 `Cache-Control`。站主上传经 `/api/admin/media/assets`（魔数校验，拒绝 SVG 及无 FFmpeg 的非原素材视频）或 `/api/admin/media/jobs/{id}/save`（FFmpeg 转码结果入库），删除前校验未删除内容引用（引用中返回 409）。浏览器端 `src/lib/drive-media-client.ts` 默认自动压缩图片至标准档（1920px WebP 0.8），保留透明通道与方向，拦截动图 GIF 静默压成单帧。详细配置见 [google-drive-storage.md](google-drive-storage.md)。
