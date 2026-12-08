@@ -143,3 +143,10 @@ stage-a 的 Cloudflare 构建与 GitHub 全套验证已成功。线上复验检�
 
 - **待外部配置 / 部署**：Cloudflare Access 管理员登录策略（如尚未配置）、AI 站内搜索模型凭据、Resend 评论邮件发信凭据、独立 QQ Bot 部署与真实账号凭据、外部 FFmpeg 转码服务器（`TRANSCODER_URL` / `TRANSCODER_TOKEN`）。
 - **待后续代码开发**：公开页面布局与视觉简洁化重构、长文 Markdown 正文插图（引用 `/api/media/{id}`）、Google Drive 媒体代理的 Cloudflare 边缘缓存（`caches.default`）、直传原素材 MP4 前端自动截封面、完整 D1/媒体级灾难恢复备份。
+
+## 公开页面布局与简洁视觉重构（2026-12-08）
+
+- 重构 `src/styles/global.css` 与 `src/styles/reading.css`：收紧桌面双栏比例（主容器 1100px、侧栏 248px、正文最佳阅读宽度 740px），将顶栏优化为 54px 毛玻璃吸顶条，淡化装饰星标，统一 14–18px 圆角卡片、发丝级边框与柔和悬停层次。
+- 互动栏改为无边框胶囊幽灵按钮（赞/踩、评论、复制链接、分享图片），标签统一为胶囊样式，减少短动态底部的视觉噪音；修复移动端顶栏订阅链接与主题选择器拥挤重叠问题。
+- 保留深色模式基准背景 `#171d1a`、浅色与青苔三套主题及完整无障碍焦点/减少动效支持。
+- 验证：`npm run check` 0 errors/warnings/hints，双 Worker 打包通过，全部 38 项 Playwright 端到端测试及 360/390/768/1440px 四种宽度无溢出复验通过。
