@@ -41,6 +41,6 @@ PLAYWRIGHT_BROWSERS_PATH=/tmp/sfsafi-browsers npm run test:e2e
 
 Bot 单独打包：npm run build:bot。当前总检查需先 build:worker 与 build:bot，再运行 test:e2e；Bot 不用博客的部署配置。
 
-视频转码：独立 FFmpeg 服务与站主 `/admin/media/` 页面已实现，见 [部署说明](docs/ffmpeg.md)。真实服务器与 R2 尚未接通，不能直接发布正文视频。服务使用 Python 3.11+、FFmpeg/ffprobe；真实编码检查命令：`python3 -m unittest discover -s transcoder -p 'test_*.py' -v`。
+媒体存储与视频转码：正文媒体存储已改为站主个人 Google Drive（取代原 R2 方案），支持浏览器图片自动压缩上传、原素材 MP4 直传、FFmpeg 转码结果入库、草稿隔离代理与写文页绑定，配置见 [Google Drive 媒体存储](docs/google-drive-storage.md)。独立 FFmpeg 服务见 [部署说明](docs/ffmpeg.md)，真实编码检查命令：`python3 -m unittest discover -s transcoder -p 'test_*.py' -v`。真实 OAuth 凭据与外部转码服务器尚未在线上配置。
 
 评论回复邮件：可选邮箱、确认订阅、退订与私有持久队列已实现，发信配置见 [comment-email.md](docs/comment-email.md)。未配置发信服务时评论仍可立即发布。

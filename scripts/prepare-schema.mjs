@@ -8,6 +8,7 @@ const names = [
   '0006_comments.sql',
   '0007_comment_email.sql',
   '0008_site_settings.sql',
+  '0009_media_assets.sql',
 ];
 const migrations = names.map((name) => {
   const sql = readFileSync(

@@ -1,13 +1,15 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "sfsafi-blog",
-  // AI_API_KEY is a dashboard Secret. AI_BASE_URL, AI_MODEL and
-  // AI_DAILY_LIMIT are dashboard variables; preserve them across Git builds.
+  // AI_API_KEY, GDRIVE_CLIENT_ID, GDRIVE_CLIENT_SECRET and GDRIVE_REFRESH_TOKEN
+  // are dashboard Secrets. AI_BASE_URL, AI_MODEL and AI_DAILY_LIMIT are
+  // dashboard variables; preserve them across Git builds.
   "keep_vars": true,
   "main": "worker/index.ts",
   "vars": {
     "OWNER_EMAIL": "jonce_z@126.com",
     "PUBLIC_SITE_URL": "https://sfsafi-blog.uk",
+    "GDRIVE_FOLDER_ID": "1gdT_IEOYI2M8ua7McgzTIlPruuJlddcP",
   },
   "triggers": { "crons": ["*/5 * * * *"] },
   "compatibility_date": "2026-06-01",

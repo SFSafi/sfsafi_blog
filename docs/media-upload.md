@@ -1,6 +1,6 @@
 # 媒体上传与在线浏览需求
 
-此文档记录站主最新要求。独立 FFmpeg 服务及仅站主视频转码页面已实现，部署方法见 [ffmpeg.md](ffmpeg.md)；R2、正文媒体绑定和公开视频发布尚未接通，图片压缩也未实现。当前公开正文媒体仍是示例，不能将以下完整流程称为已上线。头像的 512px/200KB 限制不能用于正文照片或视频。
+此文档记录站主最新要求。对象存储已按站主指示改用个人 Google Drive 替代 R2，已完成 D1 `media_assets` 元数据表、Google Drive OAuth 代理读写与草稿隔离、浏览器图片自动压缩、原素材 MP4 直传、FFmpeg 转码入库及写文页绑定（配置见 [google-drive-storage.md](google-drive-storage.md) 与 [ffmpeg.md](ffmpeg.md)）。线上尚未配置真实 Google Drive OAuth Secret 与外部 FFmpeg 服务器，真实线上上传待配置后验收。头像的 512px/200KB 限制仍仅用于头像，不用于正文照片或视频。
 
 ## 读者体验
 

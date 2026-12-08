@@ -8,9 +8,9 @@ import { siteOrigin, type SiteConfig } from '../src/lib/site';
 import { publicProfile } from './profile';
 import type { OwnerEnv } from './owner';
 export const escape = escapeHtml;
-function media(post: Post) {
+function media(post: Post, detail = false) {
   if (!post.media.length) return '';
-  return `<div class="media-grid ${post.media.length === 1 ? 'single' : ''}" data-gallery data-image-count="${post.media.filter((m) => m.kind === 'image').length}">${post.media.map((m) => (m.kind === 'image' ? `<div class="image-wrap"><button class="image-button" data-image data-src="${escape(m.storageKey)}" data-alt="${escape(m.alt)}" aria-label="查看完整图片：${escape(m.alt)}"><img data-media-image src="${escape(m.storageKey)}" alt="${escape(m.alt)}" width="${m.width}" height="${m.height}" loading="lazy"></button><p class="media-error" hidden>图片暂时无法加载。<a href="${escape(m.storageKey)}">重试打开原图 ↗</a></p></div>` : `<div class="video-wrap"><video controls playsinline preload="none" poster="${escape(m.thumbnailKey)}" style="aspect-ratio:${m.width}/${m.height}" aria-label="${escape(m.alt)}"><source src="${escape(m.storageKey)}" type="${escape(m.mimeType)}"><track kind="captions" src="/media/flower.vtt" srclang="zh" label="中文描述">你的浏览器不支持视频播放。</video><p class="video-error" hidden>视频加载失败。<button data-retry>重试</button></p></div>`)).join('')}</div>`;
+  return `<div class="media-grid ${post.media.length === 1 ? 'single' : ''}" data-gallery data-image-count="${post.media.filter((m) => m.kind === 'image').length}">${post.media.map((m) => (m.kind === 'image' ? `<div class="image-wrap"><button class="image-button" data-image data-src="${escape(m.storageKey)}" data-alt="${escape(m.alt)}" aria-label="查看完整图片：${escape(m.alt)}"><img data-media-image src="${escape(detail ? m.storageKey : m.thumbnailKey || m.storageKey)}" alt="${escape(m.alt)}" width="${m.width}" height="${m.height}" loading="lazy"></button><p class="media-error" hidden>图片暂时无法加载。<a href="${escape(m.storageKey)}">重试打开原图 ↗</a></p></div>` : `<div class="video-wrap"><video controls playsinline preload="none"${m.thumbnailKey ? ` poster="${escape(m.thumbnailKey)}"` : ''} style="aspect-ratio:${m.width}/${m.height}" aria-label="${escape(m.alt)}"><source src="${escape(m.storageKey)}" type="${escape(m.mimeType)}">${m.storageKey === '/media/flower.mp4' ? '<track kind="captions" src="/media/flower.vtt" srclang="zh" label="中文描述">' : ''}你的浏览器不支持视频播放。</video><p class="video-error" hidden>视频加载失败。<button data-retry>重试</button></p></div>`)).join('')}</div>`;
 }
 export function card(post: Post, detail = false) {
   const preview = detail
@@ -40,7 +40,7 @@ export function card(post: Post, detail = false) {
  ${post.sample ? '<p class="muted sample-label">示例内容</p>' : ''}
  ${post.pinned ? '<div class="pin-label">⌁ 置顶 · 从这里开始</div>' : ''}
  <div class="post-meta"><img src="/media/avatar.svg" width="36" height="36" alt="" data-profile-avatar><div><strong data-profile-name>SFSafi</strong><span><time datetime="${escape(post.firstPublishedAt)}">${formatDate(post.firstPublishedAt!)}</time> · ${post.kind === 'article' ? '文章' : '动态'}</span></div><a class="post-permalink" href="${escape(post.canonicalPath)}" aria-label="打开这条内容的稳定链接">↗</a></div>
- ${post.title ? `<h2 class="post-title"><a href="${escape(post.canonicalPath)}">${escape(post.title)}</a></h2>` : ''}${tools}<div class="post-body">${paragraphs}</div>${media(post)}
+ ${post.title ? `<h2 class="post-title"><a href="${escape(post.canonicalPath)}">${escape(post.title)}</a></h2>` : ''}${tools}<div class="post-body">${paragraphs}</div>${media(post, detail)}
  <a class="post-location" data-location-link href="/locations/?place=${encodeURIComponent(post.location?.label || '')}" ${post.location ? '' : 'hidden'}>⌖ ${escape(post.location?.label)}</a>
  <div class="post-bottom"><div class="tags">${post.tags.map((t) => `<a href="/tags/${encodeURIComponent(t)}/"># ${escape(t)}</a>`).join('')}</div>${!detail ? `<a class="read-more" href="${escape(post.canonicalPath)}">${post.kind === 'article' ? '阅读全文' : '查看动态'} →</a>` : ''}</div>
  ${detail && post.updatedAt !== post.firstPublishedAt ? `<p class="muted">更新于 ${formatDate(post.updatedAt)}</p>` : ''}

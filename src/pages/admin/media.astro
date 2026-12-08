@@ -2,15 +2,69 @@
 import Base from '../../layouts/Admin.astro';
 ---
 
-<Base title="视频转码">
+<Base title="媒体与转码">
   <section class="page-heading">
     <h1>
-      处理<span>视频。</span>
+      媒体<span>存储。</span>
     </h1>
-    <p>视频自动转为网页播放版本。文件仅站主可访问，尚未接通正文发布。</p>
+    <p>
+      正文图片与视频持久保存在站主的 Google Drive 专用目录，草稿媒体不会对外公开。
+    </p>
     <a href="/admin/write/">返回写文 →</a>
   </section>
+
   <section class="editor-panel">
+    <h2>Google Drive 媒体库</h2>
+    <p id="drive-status" role="status">
+      正在检查 Google Drive 存储配置…
+    </p>
+    <form id="drive-upload-form">
+      <fieldset id="drive-fieldset" disabled>
+        <label>
+          处理档位
+          <select name="preset">
+            <option value="standard">标准 · 图片 1920px WebP（默认）</option>
+            <option value="high">高质量 · 图片 2560px WebP</option>
+            <option value="economy">省空间 · 图片 1280px WebP</option>
+            <option value="original">原素材 · 保持原字节（支持原图或兼容 MP4）</option>
+          </select>
+        </label>
+        <label class="editor-check">
+          <input type="checkbox" name="keepOriginal" />
+          同时保留原素材
+        </label>
+        <label>
+          替代文字（可选，用于无障碍阅读）
+          <input name="alt" maxlength="300" placeholder="简短描述画面内容" />
+        </label>
+        <label>
+          选择图片或原素材视频（选定后自动处理并上传到 Google Drive）
+          <input
+            type="file"
+            name="file"
+            accept="image/jpeg,image/png,image/webp,image/gif,video/mp4"
+          />
+        </label>
+        <p>
+          图片默认自动压缩并去除非必要拍摄元数据，原素材可能包含 EXIF 信息。未接通 FFmpeg 时，视频仅允许显式选择“原素材”上传网页兼容 MP4。
+        </p>
+      </fieldset>
+    </form>
+    <progress
+      id="drive-progress"
+      max="100"
+      value="0"
+      hidden
+      aria-label="Google Drive 上传进度"
+    ></progress>
+    <button id="drive-cancel" type="button" hidden>
+      取消上传
+    </button>
+    <div id="drive-library" class="media-library-grid"></div>
+  </section>
+
+  <section class="editor-panel">
+    <h2>FFmpeg 视频转码</h2>
     <p id="media-status" role="status">
       正在检查转码服务…
     </p>
@@ -34,7 +88,7 @@ import Base from '../../layouts/Admin.astro';
           <input type="file" name="file" accept="video/*,.mkv,.avi" />
         </label>
         <p>
-          原素材可能包含拍摄元数据。默认仅保存播放版本和封面；未保存的原素材仍在你的设备中。
+          原素材可能包含拍摄元数据。默认仅保存播放版本和封面；转码完成后可一键保存到 Google Drive 媒体库。
         </p>
       </fieldset>
     </form>

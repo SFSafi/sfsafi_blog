@@ -1,5 +1,6 @@
 import { withLocations } from './content-repository';
-import { type Post } from '../src/lib/content';
+import { type Media, type Post } from '../src/lib/content';
+import type { MediaAssetRow } from './media';
 import { requireOwner, json, type OwnerEnv } from './owner';
 import { readLimitedText, BodyTooLargeError } from './http';
 import { markdown } from './render';
@@ -178,6 +179,56 @@ export async function postsRoute(
           },
           400,
         );
+      let resolvedMedia: Media[] = old?.media || [];
+      if (body.media !== undefined) {
+        if (!Array.isArray(body.media) || body.media.length > 9)
+          return json({ error: '每条内容最多附带 9 个媒体文件。' }, 400);
+        const existingById = new Map((old?.media || []).map((m) => [m.id, m]));
+        const nextMedia: Media[] = [];
+        const seenIds = new Set<string>();
+        for (const item of body.media) {
+          if (!item || typeof item !== 'object')
+            return json({ error: '媒体条目格式无效。' }, 400);
+          const mediaId = String((item as { id?: unknown }).id || '');
+          const alt =
+            typeof (item as { alt?: unknown }).alt === 'string'
+              ? (item as { alt: string }).alt.trim()
+              : '';
+          if (!mediaId || mediaId.length > 100 || [...alt].length > 300)
+            return json({ error: '媒体 ID 或替代文字无效。' }, 400);
+          if (seenIds.has(mediaId)) continue;
+          seenIds.add(mediaId);
+          const existing = existingById.get(mediaId);
+          if (existing && !mediaId.startsWith('media-')) {
+            nextMedia.push({ ...existing, alt: alt || existing.alt });
+            continue;
+          }
+          const asset = await env.DB.prepare(
+            "SELECT * FROM media_assets WHERE id=? AND status='ready'",
+          )
+            .bind(mediaId)
+            .first<MediaAssetRow>();
+          if (!asset)
+            return json({ error: '包含无效或未就绪的媒体文件。' }, 400);
+          nextMedia.push({
+            id: asset.id,
+            storageKey: `/api/media/${asset.id}`,
+            kind: asset.kind,
+            mimeType: asset.mime_type,
+            byteSize: asset.byte_size,
+            width: asset.width,
+            height: asset.height,
+            alt: alt || asset.alt || (asset.kind === 'video' ? '视频' : '图片'),
+            thumbnailKey: asset.thumb_drive_file_id
+              ? `/api/media/${asset.id}/thumb`
+              : undefined,
+            processingStatus: 'ready',
+            createdAt: asset.created_at,
+            ...(asset.duration ? { duration: asset.duration } : {}),
+          });
+        }
+        resolvedMedia = nextMedia;
+      }
       post = {
         id,
         title: body.title.trim(),
@@ -190,7 +241,7 @@ export async function postsRoute(
         location: body.location.trim()
           ? { id: 'manual-' + id, label: body.location.trim() }
           : undefined,
-        media: old?.media || [],
+        media: resolvedMedia,
         status: old?.status || 'draft',
         visibility: 'public',
         createdAt: old?.createdAt || now,

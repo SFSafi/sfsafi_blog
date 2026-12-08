@@ -8,7 +8,7 @@ import {
   type CommentMailEnv,
 } from './comment-mail';
 import { qqAdminRoute } from './qq-admin';
-import { mediaRoute, type MediaEnv } from './media';
+import { mediaRoute, publicMediaRoute, type MediaEnv } from './media';
 import {
   notificationRoute,
   deliverUpdates,
@@ -129,8 +129,6 @@ export default {
         return env.ASSETS.fetch(request);
       return new Response('Not found', { status: 404 });
     }
-    const mediaResponse = await mediaRoute(request, env);
-    if (mediaResponse) return mediaResponse;
     if (env.DB) {
       try {
         await ensureInitialSchema(env.DB);
@@ -143,6 +141,10 @@ export default {
         return json({ error: '数据库初始化暂不可用，请稍后重试。' }, 503);
       }
     }
+    const publicMedia = await publicMediaRoute(request, env);
+    if (publicMedia) return publicMedia;
+    const mediaResponse = await mediaRoute(request, env);
+    if (mediaResponse) return mediaResponse;
     if (discovery) {
       try {
         return (await discoveryRoute(request, env))!;

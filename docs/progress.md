@@ -127,3 +127,14 @@ Cloudflare 新版构建成功，线上首页/关于页/搜索页返回 200 并�
 本地已通过 37 项完整 Playwright、类型检查零错误/警告/提示及双 Worker 构建。新增验收使用真实本地 D1/Workerd：RSS 50 条/顺序/合法 XML/控制字符/撤回/草稿隔离，浏览器目录/进度/评论计数/原生触摸/四种宽度，实际下载/导入/草稿隔离/权限和重启保留；Access 仍用受控签名身份。没有创建、删除、导出或恢复生产文章，没有开通付费资源。操作与范围见 reading-and-discovery.md、backup.md。
 
 stage-a 的 Cloudflare 构建与 GitHub 全套验证已成功。线上复验检查公开分类、RSS/站点地图合法 XML与规范域名、订阅页，以及备份管理页/导出接口未登录拒绝。补充收紧 FFmpeg 后台专用错误提示的文案分组，并用已有文案隔离场景覆盖，避免自定义管理提示进入读者配置。
+
+## Google Drive 媒体存储迁移（2026-12-08）
+
+按站主要求，正文媒体对象存储由原计划的 R2 迁移为个人 Google Drive（专用目录 `sfsafi-blog-media`），沿用 `docs/media-upload.md` 的图片自动压缩与视频转码边界。
+
+- 新增 `migrations/0009_media_assets.sql`（`media_assets` 表）与 `worker/gdrive.ts`（OAuth 2.0 刷新令牌缓存、Resumable Upload、Range 流式读取与删除）。
+- `worker/media.ts` 新增 `/api/media/{id}`、`/api/media/{id}/thumb` 公开代理（严格校验 D1 中 `published/public` 且未删除内容引用，草稿与未绑定素材返回 404，透传 HTTP Range）、`/api/admin/media/storage`、`/api/admin/media/assets`（魔数校验、拒绝 SVG 及无 FFmpeg 的非原素材视频直传、引用删除 409 保护、失败回滚）及 `/api/admin/media/jobs/{id}/save`（FFmpeg 转码结果一键入库 Google Drive）。
+- `src/lib/drive-media-client.ts` 实现浏览器图片自动压缩（默认标准 1920px WebP 0.8，支持高质量/省空间/原素材及保留原素材、动图 GIF 保护与体积增大提示）和原素材 MP4 校验；`/admin/media/` 与 `/admin/write/` 接入媒体库管理与文章绑定，`worker/posts.ts` 保存时校验并写入绑定关系，`worker/render.ts` 列表优先展示缩略图。
+- 新增 `docs/google-drive-storage.md` 配置说明并更新 `README.md`、`docs/media-upload.md`、`.env.example` 与 `wrangler.jsonc`。
+
+验证：Node 24.19.0 下 `npm run check`（92 文件 0 errors / 0 warnings / 0 hints）、`npm run build:worker`（36 页构建与 Worker 432.56 KiB / gzip 101.20 KiB）、`npm run build:bot`（21.97 KiB / gzip 6.40 KiB）及全部 38 项 Playwright/Workerd/D1 测试通过（含新增 Google Drive 媒体存储、草稿隔离、Range 与引用删除保护集成测试）。Google Drive 线上真实 OAuth 凭据（`GDRIVE_CLIENT_ID`、`GDRIVE_CLIENT_SECRET`、`GDRIVE_REFRESH_TOKEN`）仍需站主在 Cloudflare Dashboard 配置为 Worker Secret 后启用。

@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS media_assets (
+ id TEXT PRIMARY KEY,
+ kind TEXT NOT NULL CHECK(kind IN ('image','video')),
+ preset TEXT NOT NULL CHECK(preset IN ('original','high','standard','economy')),
+ status TEXT NOT NULL CHECK(status IN ('ready','deleted')),
+ mime_type TEXT NOT NULL,
+ byte_size INTEGER NOT NULL,
+ width INTEGER NOT NULL,
+ height INTEGER NOT NULL,
+ duration REAL,
+ alt TEXT NOT NULL DEFAULT '',
+ drive_file_id TEXT NOT NULL,
+ thumb_drive_file_id TEXT,
+ thumb_mime_type TEXT,
+ thumb_byte_size INTEGER,
+ original_drive_file_id TEXT,
+ original_mime_type TEXT,
+ original_byte_size INTEGER,
+ original_sha256 TEXT,
+ keep_original INTEGER NOT NULL DEFAULT 0,
+ created_at TEXT NOT NULL
+);
